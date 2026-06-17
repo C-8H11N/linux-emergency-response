@@ -1,0 +1,13 @@
+# 核心依赖
+fastapi==0.115.0
+uvicorn[standard]==0.32.0
+pydantic==2.9.2
+pydantic_core==2.23.4
+jinja2==3.1.6
+
+# 打包用
+pyinstaller==6.11.0
+pyinstaller-hooks-contrib==2025.1
+
+# 额外工具（可选）
+psutil==6.0.0

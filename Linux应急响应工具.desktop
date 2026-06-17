@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Linux 应急响应工具
+Name[zh_CN]=Linux 应急响应工具
+Comment=Linux Emergency Response Tool
+Exec=sudo bash -c "cd %k/.. && ./run.sh"
+Icon=security-low
+Terminal=true
+Categories=System;Security;Utility;
+Keywords=security;forensics;incident;response;
+StartupNotify=true
