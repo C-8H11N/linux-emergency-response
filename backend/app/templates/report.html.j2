@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:">
+  <title>{{ app_name }} - {{ generated_at }}</title>
+  <style>
+    body{font-family:system-ui,sans-serif;background:#020617;color:#e2e8f0;margin:0;padding:24px}.wrap{max-width:1080px;margin:auto}.header,.card{background:#0f172a;border:1px solid #334155;border-radius:14px;padding:20px;margin-bottom:16px}.header{background:linear-gradient(135deg,#1e3a8a,#0891b2)}.meta{color:#bae6fd}.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.stat{text-align:center;padding:14px;background:#1e293b;border-radius:10px}.num{font-size:28px;font-weight:800}.finding{border-left:4px solid #38bdf8}.sev-critical{border-color:#dc2626}.sev-high{border-color:#ea580c}.sev-medium{border-color:#ca8a04}.sev-low{border-color:#2563eb}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#020617;padding:12px;border-radius:8px;max-height:320px;overflow:auto}details{margin-top:10px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #334155;padding:8px;text-align:left}@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}}
+  </style>
+</head>
+<body><main class="wrap">
+  <header class="header"><h1>🛡️ {{ app_name }}</h1><div class="meta">{{ hostname }} · {{ os_version }} · root={{ is_root }} · {{ generated_at }} · v{{ version }}</div></header>
+  <section class="card stats">
+    {% for severity, label in [('critical','严重'),('high','高危'),('medium','中危'),('low','低危'),('info','信息')] %}<div class="stat"><div class="num">{{ severity_counts.get(severity, 0) }}</div><div>{{ label }}</div></div>{% endfor %}
+  </section>
+  <section class="card"><h2>模块执行情况</h2><table><thead><tr><th>模块</th><th>状态</th><th>发现</th><th>耗时</th><th>错误</th></tr></thead><tbody>{% for module in status.modules %}<tr><td>{{ module.display_name }}</td><td>{{ module.status }}</td><td>{{ module.findings|length }}</td><td>{{ module.duration_ms or '-' }} ms</td><td>{{ module.errors|join('; ') }}</td></tr>{% endfor %}</tbody></table></section>
+  <section><h2>安全发现</h2>{% for finding in status.findings %}<article class="card finding sev-{{ finding.severity.value }}"><h3>[{{ finding.severity.value|upper }}] {{ finding.title }}</h3><p>{{ finding.summary }}</p><p><strong>建议：</strong>{{ finding.recommendation }}</p><details><summary>证据（{{ finding.evidence|length }}）</summary><pre>{{ finding.evidence|join('\n') }}</pre></details><small>模块 {{ finding.module }} · 置信度 {{ '%.0f'|format(finding.confidence * 100) }}% · {{ finding.timestamp }}</small></article>{% else %}<div class="card">未发现安全问题；请同时检查模块错误与权限状态。</div>{% endfor %}</section>
+</main></body></html>

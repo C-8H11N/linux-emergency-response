@@ -180,7 +180,7 @@ async function selectGuide(modules: string[]) { selectedModules.value = modules;
 async function setIntel(mode: string, confirm = false) { await api.setIntel(mode, confirm); await refreshHealth() }
 async function killPid(pid: number) { const reason = prompt(`确认终止 PID ${pid}？建议先导出报告保全证据。输入原因：`, '用户确认处置可疑进程'); if (reason !== null) alert(JSON.stringify(await api.killProcess(pid, reason))) }
 
-onMounted(async () => { await refreshHealth(); guide.value = (await api.guide()).categories; await poll() })
+onMounted(async () => { await api.initSession(); await refreshHealth(); guide.value = (await api.guide()).categories; await poll() })
 
 const ModuleList = defineComponent({ props:{ modules:{type:Array<ModuleResult>, required:true}, theme:{type:String}}, setup(props){
   const isLight = computed(() => props.theme === 'light' || props.theme === 'muted'); const isCyber = computed(() => props.theme === 'cyber')
@@ -197,7 +197,6 @@ const FindingCard = defineComponent({ props:{ finding:{type:Object as () => Find
   const isLight = computed(() => props.theme === 'light' || props.theme === 'muted'); const isCyber = computed(() => props.theme === 'cyber')
   const cardCls = computed(() => isLight.value ? 'border-slate-200 bg-white' : isCyber.value ? 'border-violet-800 bg-slate-900' : 'border border-slate-700/80 bg-slate-900/70')
   const textMain = computed(() => isLight.value ? 'text-slate-900' : isCyber.value ? 'text-violet-100' : 'text-slate-100')
-  const textSub = computed(() => isLight.value ? 'text-slate-500' : isCyber.value ? 'text-violet-300' : 'text-slate-400')
   const preBg = computed(() => isLight.value ? 'bg-slate-100' : 'bg-slate-950')
   return () => h('details', {class:`card p-5 ${cardCls.value}`}, [
     h('summary',{class:`cursor-pointer text-lg font-bold ${textMain.value}`}, [`[${props.finding.severity}] ${props.finding.title}`]),

@@ -19,7 +19,7 @@
 
 **本工具仅用于授权的安全评估和应急响应。使用前请确保遵守当地法律法规。**
 
-> 安全边界：默认纯本地分析，不联网，不泄露数据。所有破坏性操作（如终止进程）需用户显式确认。
+> 安全边界：服务强制监听 `127.0.0.1`，浏览器会建立随机 HttpOnly 本地会话。修改状态、终止进程和导出报告均校验会话及请求来源。威胁情报默认关闭，所有破坏性操作仍需用户显式确认。
 
 ---
 
@@ -83,8 +83,8 @@ sudo ./dist/linux-er
 
 ```bash
 # 1. 克隆仓库
-git clone https://github.com/你的用户名/linux-er.git
-cd linux-er
+git clone https://github.com/C-8H11N/linux-emergency-response.git
+cd linux-emergency-response
 
 # 2. 安装后端依赖
 pip install -r requirements.txt
@@ -157,6 +157,20 @@ export LINUX_ER_ENABLE_EXTERNAL_INTEL=1
 export LINUX_ER_VT_API_KEY=你的_VirusTotal_API_KEY
 ```
 
+监听地址固定为本机回环地址，不支持通过环境变量开放到局域网。需要集中管理时，请使用独立的受认证 Agent/控制端架构，不要直接暴露此高权限 API。
+
+---
+
+## 🧪 开发与测试
+
+```bash
+pip install -r requirements-dev.txt
+pytest -q
+cd frontend && npm ci && npm run build
+```
+
+GitHub Actions 会执行后端测试、前端类型检查与生产构建，并检查启动脚本是否意外绑定公网地址。
+
 ---
 
 ## 📊 使用截图
@@ -182,6 +196,12 @@ export LINUX_ER_VT_API_KEY=你的_VirusTotal_API_KEY
 ---
 
 ## 📝 更新日志
+
+### v0.2.0
+- 🔒 本地随机会话、Host/Origin 校验和回环地址强制绑定
+- 🧾 Jinja2 自动转义报告、CSP 与长证据折叠
+- 🧪 后端安全测试、前端锁文件和 GitHub Actions CI
+- 🧬 跨平台统一证据元数据模型基础
 
 ### v0.1.0 (2026-06-16)
 - ✅ 初始版本发布

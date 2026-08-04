@@ -79,7 +79,7 @@ fi
 # ==========================================
 echo "========================================="
 echo "  🚀 服务启动中..."
-echo "  📍 监听地址: http://0.0.0.0:8000"
+echo "  📍 监听地址: http://127.0.0.1:8000"
 echo "  📍 本地访问: http://127.0.0.1:8000"
 echo "  ⏹️  按 Ctrl+C 停止服务"
 echo "========================================="
@@ -91,4 +91,4 @@ if command -v xdg-open &> /dev/null; then
 fi
 
 # 启动 FastAPI
-python3 -m uvicorn backend.app.main:app --host 0.0.0.0 --port 8000
+python3 -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000

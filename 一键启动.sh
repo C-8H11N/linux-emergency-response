@@ -148,4 +148,4 @@ if command -v xdg-open &> /dev/null; then
 fi
 
 # 启动 FastAPI
-python3 -m uvicorn backend.app.main:app --host 0.0.0.0 --port 8000
+python3 -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000

@@ -8,20 +8,24 @@ from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
 from backend.app import __version__
-from backend.app.config import PORT, threat_intel_config
+from backend.app.config import PORT
 from backend.app.models import (
     HealthResponse,
     KillProcessRequest,
     KillProcessResponse,
     ScanStartRequest,
     ScanStatus,
+    ThreatIntelUpdate,
 )
+from backend.app.modules.threat_intel import get_config, update_config
 from backend.app.report import render_report
 from backend.app.scanner import scanner
 from backend.app.security import kill_process
+from backend.app.session_security import LocalSessionMiddleware
 from backend.app.utils.platform import get_hostname, get_ips, get_os_version, is_linux, is_root
 
 app = FastAPI(title="Linux Emergency Response Tool API", version=__version__)
+app.add_middleware(LocalSessionMiddleware)
 
 app.add_middleware(
     CORSMiddleware,
@@ -44,7 +48,7 @@ def health():
         hostname=get_hostname(),
         ips=get_ips(),
         os_version=get_os_version(),
-        threat_intel=threat_intel_config(),
+        threat_intel=get_config(),
     )
 
 
@@ -102,6 +106,16 @@ def cancel_scan():
     return scanner.cancel()
 
 
+@app.get("/api/threat-intel/config")
+def threat_intel_config_endpoint():
+    return get_config().model_dump()
+
+
+@app.post("/api/threat-intel/config")
+def set_threat_intel(update: ThreatIntelUpdate):
+    return update_config(update.mode, update.confirm_external).model_dump()
+
+
 @app.post("/api/processes/kill", response_model=KillProcessResponse)
 def kill_process_endpoint(req: KillProcessRequest):
     return kill_process(req)
@@ -113,7 +127,7 @@ def get_report_html():
     filename = f"linux-er-report-{datetime.now():%Y%m%d-%H%M%S}.html"
     return HTMLResponse(
         html,
-        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        headers={"Content-Disposition": f'attachment; filename="{filename}"', "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; img-src data:"},
     )
 
 

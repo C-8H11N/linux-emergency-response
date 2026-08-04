@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timezone
 from enum import Enum
 from typing import Any, Dict, List, Literal, Optional
 
@@ -15,6 +15,15 @@ class Severity(str, Enum):
     info = "info"
 
 
+class EvidenceMetadata(BaseModel):
+    collector: str = ""
+    collected_at: datetime = Field(default_factory=lambda: datetime.now().astimezone())
+    command: List[str] = Field(default_factory=list)
+    exit_code: Optional[int] = None
+    truncated: bool = False
+    sha256: str = ""
+
+
 class Finding(BaseModel):
     id: str
     module: str
@@ -22,10 +31,11 @@ class Finding(BaseModel):
     severity: Severity
     summary: str
     evidence: List[str] = Field(default_factory=list)
+    evidence_metadata: List[EvidenceMetadata] = Field(default_factory=list)
     recommendation: str = ""
     tags: List[str] = Field(default_factory=list)
     confidence: float = 0.8
-    timestamp: datetime = Field(default_factory=datetime.now)
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
 class ModuleResult(BaseModel):
@@ -59,6 +69,11 @@ class ThreatIntelConfig(BaseModel):
     mode: Literal["off", "test", "virustotal"] = "off"
     api_key_configured: bool = False
     external_allowed: bool = False
+
+
+class ThreatIntelUpdate(BaseModel):
+    mode: Literal["off", "test", "virustotal"] = "off"
+    confirm_external: bool = False
 
 
 class KillProcessRequest(BaseModel):

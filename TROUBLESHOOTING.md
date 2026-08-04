@@ -25,46 +25,16 @@ chmod +x "一键启动.sh"
 ```bash
 cd frontend
 
-# 方法1：跳过类型检查直接构建
-npx vite build
-
-# 方法2：如果还是失败，清理后重试
-rm -rf node_modules package-lock.json
-npm install --registry https://registry.npmmirror.com
-npx vite build
+# 按锁文件安装并执行完整类型检查
+npm ci
+npm run build
 
 # 验证
 ls -la ../backend/app/static/
 # 应该看到 assets/ 和 index.html
 ```
 
-**Node.js 版本问题说明**：
-- Node.js 24.x 与 `vue-tsc@1.x` 有兼容性问题
-- 用 `npx vite build` 跳过类型检查，不影响功能
-- 或者降级到 Node.js 20.x LTS
-
----
-
-### 问题 2：SyntaxError: f-string: unmatched ')'
-
-**原因**：`logs.py` 第 39 行 f-string 引号冲突 bug。
-
-**解决方案**：
-
-```bash
-# 脚本已经会自动修复，也可以手动改
-nano backend/app/modules/logs.py
-```
-
-找到第 39 行，把：
-```python
-        result.errors.append(f"{desc + "存在")
-```
-
-改成：
-```python
-                result.errors.append(f"{desc} 日志文件存在")
-```
+推荐使用 Node.js 20 LTS。项目已升级至 `vue-tsc@2`，不要跳过类型检查。
 
 ---
 
@@ -93,8 +63,8 @@ cp -r frontend/dist/* backend/app/static/
 # 查看占用 8000 端口的进程
 sudo lsof -i :8000
 
-# 杀掉进程
-sudo kill -9 <PID>
+# 先正常终止进程，确认无响应后再人工判断是否需要强制终止
+sudo kill <PID>
 
 # 或者换端口
 export LINUX_ER_PORT=8080
@@ -111,8 +81,6 @@ sudo python3 -m uvicorn backend.app.main:app --port 8080
 # 临时使用镜像
 npm install --registry https://registry.npmmirror.com
 
-# 永久设置镜像
-npm config set registry https://registry.npmmirror.com
 ```
 
 ---
@@ -157,8 +125,11 @@ print('Errors:', result.errors)
 # 健康检查
 curl http://127.0.0.1:8000/api/health | python3 -m json.tool
 
+# 建立本地会话（Cookie 文件应妥善保管）
+curl -c /tmp/linux-er-cookie http://127.0.0.1:8000/api/session
+
 # 启动扫描
-curl -X POST http://127.0.0.1:8000/api/scan/start \
+curl -b /tmp/linux-er-cookie -X POST http://127.0.0.1:8000/api/scan/start \
   -H "Content-Type: application/json" \
   -d '{"modules": ["processes"]}'
 
@@ -173,22 +144,17 @@ curl http://127.0.0.1:8000/api/scan/status | python3 -m json.tool
 如果一键脚本出问题，可以按步骤手动启动：
 
 ```bash
-# ========== 第一步：修复代码 ==========
-# 修复 logs.py
-sed -i '/result.errors.append(f"{desc + "存在")/d' backend/app/modules/logs.py
-sed -i '/existing_logs\[log_path\] = desc/a\                result.errors.append(f"{desc} 日志文件存在")' backend/app/modules/logs.py
-
-# ========== 第二步：安装 Python 依赖 ==========
+# ========== 第一步：安装 Python 依赖 ==========
 pip3 install -r requirements.txt
 
-# ========== 第三步：构建前端 ==========
+# ========== 第二步：构建前端 ==========
 cd frontend
-npm install --registry https://registry.npmmirror.com
-npx vite build
+npm ci
+npm run build
 cd ..
 
-# ========== 第四步：启动服务 ==========
-sudo python3 -m uvicorn backend.app.main:app --host 0.0.0.0 --port 8000
+# ========== 第三步：启动服务 ==========
+sudo python3 -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 ```
 
 ---
@@ -196,6 +162,6 @@ sudo python3 -m uvicorn backend.app.main:app --host 0.0.0.0 --port 8000
 ## 📞 还不行？
 
 1. 看终端的错误输出，通常会提示具体原因
-2. 确认 Python 版本 >= 3.8
+2. 确认 Python 版本 >= 3.10
 3. 确认有足够的磁盘空间
 4. 检查是否有杀毒软件/防火墙拦截
