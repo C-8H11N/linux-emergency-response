@@ -37,6 +37,7 @@
 | ⏰ **计划任务** | 用户/系统 crontab、@reboot 后门、异常定时任务 | /etc/cron.* + /var/spool/cron |
 | 🧠 **内存分析** | 内存泄漏检测、系统负载异常、OOM Killer 日志分析 | /proc/meminfo + loadavg |
 | 📊 **报告导出** | 一键导出完整 HTML 应急响应报告 | Jinja2 模板渲染 |
+| 📦 **案件包导出** | 导出发现、报告、清单与 SHA-256 校验文件 | 统一案件格式 ZIP |
 
 ## 🎨 界面主题
 
@@ -170,6 +171,8 @@ cd frontend && npm ci && npm run build
 ```
 
 GitHub Actions 会执行后端测试、前端类型检查与生产构建，并检查启动脚本是否意外绑定公网地址。
+
+扫描结束后点击“导出案件 ZIP”，可获得 `manifest.json`、`findings.json`、`report.html` 和 `checksums.sha256`。案件包采用 `security-case-bundle/1.0`，便于后续交给 LogSleuth 或统一调查 Agent 关联分析。
 
 ---
 

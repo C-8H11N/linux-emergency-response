@@ -9,8 +9,12 @@ def test_mutation_requires_local_session():
     with TestClient(app, base_url="http://127.0.0.1:8000") as client:
         denied = client.post("/api/scan/cancel")
         assert denied.status_code == 403
+        assert client.get("/api/case/export").status_code == 403
         assert client.get("/api/session").status_code == 200
         assert client.post("/api/scan/cancel").status_code == 200
+        case_response = client.get("/api/case/export")
+        assert case_response.status_code == 200
+        assert case_response.headers["content-type"] == "application/zip"
 
 
 def test_remote_host_is_rejected():

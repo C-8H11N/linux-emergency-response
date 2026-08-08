@@ -2,13 +2,14 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
 from backend.app import __version__
-from backend.app.config import PORT
+from backend.app.case_bundle import build_case_bundle
+from backend.app.config import APP_NAME, APP_VERSION, PORT
 from backend.app.models import (
     HealthResponse,
     KillProcessRequest,
@@ -129,6 +130,20 @@ def get_report_html():
         html,
         headers={"Content-Disposition": f'attachment; filename="{filename}"', "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; img-src data:"},
     )
+
+
+@app.get("/api/case/export")
+def export_case_bundle():
+    status = scanner.get_status()
+    bundle = build_case_bundle(
+        status,
+        app_name=APP_NAME,
+        app_version=APP_VERSION,
+        host={"hostname": get_hostname(), "ips": get_ips(), "os_version": get_os_version(), "is_root": is_root()},
+        report_html=render_report(status),
+    )
+    filename = f"linux-er-case-{datetime.now():%Y%m%d-%H%M%S}.zip"
+    return Response(bundle, media_type="application/zip", headers={"Content-Disposition": f'attachment; filename="{filename}"'})
 
 
 # 静态文件托管
